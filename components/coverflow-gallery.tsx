@@ -245,15 +245,16 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
         justifyContent: "center",
         perspective: `${PERSPECTIVE}px`,
         overflow: "hidden",
-        outline: "none",
     }
 
     return (
         <div
             style={rootStyle}
+            className="focus-visible:outline-2 focus-visible:outline-[#F4F2FF] focus-visible:rounded-[22px]"
             tabIndex={0}
             role="group"
             aria-roledescription="carousel"
+            aria-label="Featured projects 3D showcase"
             onKeyDown={isStatic ? undefined : onKeyDown}
         >
             <div

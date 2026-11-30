@@ -1,10 +1,16 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { motion } from "framer-motion"
-import MagicCircle from "@/components/magic-circle"
+import { Send } from "lucide-react"
+
+const socialLinks = [
+  { label: "GitHub", logo: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/github.svg", link: "https://github.com/Soumen-dev-ux/" },
+  { label: "LinkedIn", logo: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/linkedin.svg", link: "https://www.linkedin.com/in/soumen-pore/" },
+  { label: "X (Twitter)", logo: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/x.svg", link: "https://x.com/SoumenPore62983" },
+  { label: "Instagram", logo: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/instagram.svg", link: "https://www.instagram.com/techie.sou_19/" },
+]
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -13,23 +19,26 @@ export default function Contact() {
     message: "",
   })
   const [submitted, setSubmitted] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+    if (errorMessage) setErrorMessage(null)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setErrorMessage(null)
 
     try {
-      // Using Formspree for form submission
       const response = await fetch("https://formspree.io/f/xzdaovra", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Accept: "application/json",
         },
         body: JSON.stringify(formData),
       })
@@ -37,141 +46,156 @@ export default function Contact() {
       if (response.ok) {
         setSubmitted(true)
         setFormData({ name: "", email: "", message: "" })
-        setTimeout(() => setSubmitted(false), 5000)
+        setTimeout(() => setSubmitted(false), 6000)
+      } else {
+        setErrorMessage("Unable to send right now. Please try again or email soumenpore0109@gmail.com directly.")
       }
-    } catch (error) {
-      console.error("Form submission error:", error)
+    } catch {
+      setErrorMessage("Network error while sending. Please email soumenpore0109@gmail.com directly.")
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <section id="contact" className="py-20 px-4">
-      <div className="max-w-3xl mx-auto">
-        <div className="relative mystic-panel p-8 md:p-12 rounded-[2rem] transition-all duration-300 focus-within:border-primary/70 focus-within:shadow-[0_0_35px_rgba(56,189,248,0.25)] overflow-hidden">
-          <MagicCircle compact className="-right-12 -top-12 h-36 w-36 opacity-45" />
-          <motion.h2
-            className="text-4xl font-bold mb-4 text-center text-gradient-animated inline-block w-full"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            Get In Touch
-          </motion.h2>
-          <motion.p
-            className="text-center text-foreground/70 mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            Have a project in mind? Let's work together to create something amazing.
-          </motion.p>
+    <section id="contact" aria-labelledby="contact-heading" className="py-24 px-[16px] md:px-[32px]">
+      <div className="max-w-4xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="lucid-stage p-[28px] md:p-[48px] relative overflow-hidden"
+        >
+          <div className="absolute inset-0 dream-grid opacity-25 pointer-events-none" aria-hidden="true" />
 
-          {submitted && (
-            <motion.div
-              className="mb-6 p-4 bg-green-500/20 border border-green-500/50 rounded-lg text-green-700 dark:text-green-400"
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
+          <div className="relative z-10">
+            <span className="lucid-pill inline-block mb-[12px]">07 · Connect</span>
+            <h2
+              id="contact-heading"
+              className="font-display text-5xl md:text-6xl font-extrabold uppercase tracking-tight text-[#F4F2FF] mb-[8px]"
             >
-              Thank you for your message! I'll get back to you soon.
-            </motion.div>
-          )}
+              Get In Touch
+            </h2>
+            <p className="text-[16px] text-[#F4F2FF]/85 mb-[28px] max-w-xl">
+              Have a project, hackathon, or research collaboration in mind? Let&apos;s build something unforgettable.
+            </p>
 
-          <motion.form
-            onSubmit={handleSubmit}
-            className="space-y-6"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium mb-2">
-                Your Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-                className="w-full px-5 py-4 text-foreground placeholder:text-foreground/40 transition-all rounded-2xl clay-input"
-                placeholder="Enter Your Name"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium mb-2">
-                Your Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                className="w-full px-5 py-4 text-foreground placeholder:text-foreground/40 transition-all rounded-2xl clay-input"
-                placeholder="Enter Your email address"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="message" className="block text-sm font-medium mb-2">
-                Your Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-                rows={5}
-                className="w-full px-5 py-4 text-foreground placeholder:text-foreground/40 transition-all resize-none rounded-2xl clay-input"
-                placeholder="Tell me about your project..."
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-            className="spell-button w-full px-6 py-4 text-lg rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoading ? "Sending..." : "Send Message"}
-            </button>
-          </motion.form>
-
-          {/* Social Links */}
-          <motion.div
-            className="mt-12 flex justify-center gap-6"
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            {[
-              { label: "GitHub", logo: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/github.svg", link: "https://github.com/Soumen-dev-ux/" },
-              { label: "LinkedIn", logo: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/linkedin.svg", link: "https://www.linkedin.com/in/soumen-pore/" },
-              { label: "Twitter", logo: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/x.svg", link: "https://x.com/SoumenPore62983" },
-              { label: "Instagram", logo: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/instagram.svg", link: "https://www.instagram.com/techie.sou_19/" }
-            ].map((social, i) => (
-              <motion.a
-                key={social.label}
-                href={social.link}
-                aria-label={social.label}
-                className="w-14 h-14 rounded-full flex items-center justify-center border border-primary/30 bg-primary/10 hover:border-accent hover:shadow-[0_0_18px_rgba(56,189,248,0.7)] group"
-                whileHover={{ scale: 1.15, rotate: 5 }}
-                whileTap={{ scale: 0.95 }}
+            {submitted && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-[20px] p-[16px] rounded-[22px] bg-[#000000]/55 border border-[#F4F2FF] text-[#F4F2FF] text-[15px]"
               >
-                <img src={social.logo || "/placeholder.svg"} alt={social.label} className="w-6 h-6 dark:invert group-hover:scale-110 transition-transform" />
-              </motion.a>
-            ))}
-          </motion.div>
-        </div>
+                Thank you for your message! I&apos;ll get back to you soon.
+              </div>
+            )}
+
+            {errorMessage && (
+              <div
+                role="alert"
+                className="mb-[20px] p-[16px] rounded-[22px] bg-[#000000]/70 border border-red-400 text-[#F4F2FF] text-[15px]"
+              >
+                {errorMessage}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-[16px]">
+              <div className="grid sm:grid-cols-2 gap-[16px]">
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="block font-display text-[16px] font-bold uppercase tracking-wider text-[#F4F2FF] mb-[6px]"
+                  >
+                    Your Name
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    disabled={isLoading}
+                    className="lucid-input disabled:opacity-60"
+                    placeholder="Enter your name"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block font-display text-[16px] font-bold uppercase tracking-wider text-[#F4F2FF] mb-[6px]"
+                  >
+                    Your Email
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    disabled={isLoading}
+                    className="lucid-input disabled:opacity-60"
+                    placeholder="you@example.com"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="message"
+                  className="block font-display text-[16px] font-bold uppercase tracking-wider text-[#F4F2FF] mb-[6px]"
+                >
+                  Your Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  disabled={isLoading}
+                  rows={5}
+                  className="lucid-input resize-none disabled:opacity-60"
+                  placeholder="Tell me about your project..."
+                />
+              </div>
+
+              <div className="pt-[8px] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-[16px]">
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="lucid-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span>{isLoading ? "Sending..." : "Send Message"}</span>
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                </button>
+
+                <div className="flex items-center justify-center gap-[12px]">
+                  {socialLinks.map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                      className="w-12 h-12 rounded-full flex items-center justify-center bg-[#000000]/45 border border-[#F4F2FF8C] hover:bg-[#F4F2FF] hover:border-[#F4F2FF] transition-all duration-200 group"
+                    >
+                      <img
+                        src={social.logo}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-5 h-5 invert group-hover:invert-0 transition-all"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </form>
+          </div>
+        </motion.div>
       </div>
     </section>
   )

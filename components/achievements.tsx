@@ -9,106 +9,117 @@ const achievements = [
     issuer: "ByteStorm",
     year: "2025",
     icon: "🏆",
-    description: "Recognized as Best in Freshers during ByteStorm Hackathon and led team to win Freshers Talent",
+    description: "Recognized as Best in Freshers during ByteStorm Hackathon and led team to win Freshers Talent.",
   },
   {
     title: "Participant at Hackazards",
     issuer: "NameSpace Community",
     year: "2025",
     icon: "⭐",
-    description: "Led a 4 member team in online National Hackathon",
+    description: "Led a 4-member team in an online National Hackathon.",
   },
   {
     title: "Winner at CodeSpark",
     issuer: "Government Engineering College, Siwan",
     year: "2025",
     icon: "🏆",
-    description: "Won a Haackathon as Solo Team",
+    description: "Won a Hackathon competing as a Solo Team.",
   },
   {
     title: "Organizer, Mentor & Host",
-    issuer: "Gargi Memorial Institute of Tecnology",
+    issuer: "Gargi Memorial Institute of Technology",
     year: "2025",
     icon: "🎤",
-    description: "Organized and mentored a two days hackathon and also hosted in final round.",
+    description: "Organized and mentored a two-day hackathon and hosted the final round.",
   },
   {
     title: "Intern at EngineNow",
     issuer: "EngineNow",
     year: "2026",
     icon: "🚀",
-    description: "Successfully completed 1 month Full Stack Development Program and InternShip",
+    description: "Successfully completed a 1-month Full Stack Development Program and Internship.",
   },
   {
     title: "Finalist at Build with Gemini",
     issuer: "IIT Kharagpur",
     year: "2026",
     icon: "🏆",
-    description: "Successfully cracked the problem of Round 1 and selcted and solved problem of Final Round for occasion of Asia's biggest Techno-management fest at IIT KGP.",
+    description:
+      "Cracked Round 1 and solved the Final Round challenge at Asia's largest techno-management fest at IIT KGP.",
   },
   {
     title: "Finalist at Source Code",
     issuer: "IIT Kharagpur",
     year: "2026",
     icon: "🧑🏻‍💻",
-    description: "Cracked the midnight competitive coding competition and selected for Final Round for occasion of Asia's biggest Techno-management fest at IIT KGP.",
+    description:
+      "Cleared the midnight competitive coding competition and qualified for the Final Round at IIT KGP.",
   },
   {
-    title: "Research Presentor at ATMAN AI",
-    issuer: "Gargi Memorial institute of Technology",
+    title: "Research Presenter at ATMAN AI",
+    issuer: "Gargi Memorial Institute of Technology",
     year: "2026",
     icon: "🎤",
-    description: "Presented first research peper in a National conference on AI.",
+    description: "Presented first research paper at a National Conference on Artificial Intelligence.",
   },
   {
-    title: "Research Presentor and Delegate at FOSET",
+    title: "Research Presenter & Delegate at FOSET",
     issuer: "Forum of Scientists, Engineers and Technologists (FOSET)",
     year: "2026",
     icon: "🎤",
-    description: "Presented research paper as delegate at Greater Kolkata College of Engineering and Management for 16th academic meet of FOSET.",
+    description:
+      "Presented research paper as delegate at Greater Kolkata College of Engineering and Management for the 16th academic meet of FOSET.",
   },
 ]
 
 export default function Achievements() {
   return (
-    <section id="achievements" className="py-20 px-4 bg-card/50">
-      <div className="max-w-4xl mx-auto">
-        <motion.h2
-          className="text-4xl font-bold mb-12 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          Achievements & Awards
-        </motion.h2>
+    <section id="achievements" aria-labelledby="achievements-heading" className="py-24 px-[16px] md:px-[32px]">
+      <div className="max-w-6xl mx-auto">
+        <div className="mb-[32px]">
+          <span className="lucid-pill inline-block mb-[12px]">05 · Recognition</span>
+          <h2
+            id="achievements-heading"
+            className="font-display text-5xl md:text-6xl font-extrabold uppercase tracking-tight text-[#F4F2FF]"
+          >
+            Achievements &amp; Awards
+          </h2>
+        </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-[16px]">
           {achievements.map((achievement, index) => (
             <motion.div
-              key={index}
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
+              key={`${achievement.title}-${index}`}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.3) }}
             >
-              <Tilt className="group w-full h-full">
-                <div className="p-8 h-full border-l-4 border-primary neumorphic rounded-2xl pointer-events-auto hover-glow transition-all duration-300">
-                  <div className="flex items-start gap-6">
-                    <div className="text-4xl flex-shrink-0 group-hover:scale-110 transition-transform neumorphic-inset p-4 rounded-xl">
-                      {achievement.icon}
-                    </div>
-                    <div className="flex-grow">
-                      <h3 className="text-lg font-bold mb-1 group-hover:text-primary transition-colors">
-                        {achievement.title}
-                      </h3>
-                      <p className="text-sm text-foreground/70 mb-2">{achievement.description}</p>
-                      <div className="flex flex-wrap gap-3 text-foreground/60 text-xs">
-                        <span className="font-medium">{achievement.issuer}</span>
-                        <span>•</span>
-                        <span>{achievement.year}</span>
+              <Tilt className="w-full h-full">
+                <div className="lucid-surface p-[24px] h-full flex flex-col justify-between gap-[16px] group">
+                  <div>
+                    <div className="flex items-center justify-between gap-[12px] mb-[14px]">
+                      <div
+                        aria-hidden="true"
+                        className="w-12 h-12 rounded-[14px] bg-[#545388]/50 border border-[#F4F2FF8C] flex items-center justify-center text-2xl group-hover:scale-105 transition-transform"
+                      >
+                        {achievement.icon}
                       </div>
+                      <span className="px-[10px] py-[4px] rounded-full bg-[#FFFFFF14] border border-[#F4F2FF]/30 font-display text-[14px] font-bold uppercase tracking-wider text-[#F4F2FF]">
+                        {achievement.year}
+                      </span>
                     </div>
+
+                    <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#F4F2FF] mb-[8px]">
+                      {achievement.title}
+                    </h3>
+                    <p className="text-[15px] leading-relaxed text-[#F4F2FF]/80">
+                      {achievement.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-[12px] border-t border-[#F4F2FF]/15 font-display text-[14px] font-semibold uppercase tracking-wider text-[#F4F2FF]/70">
+                    {achievement.issuer}
                   </div>
                 </div>
               </Tilt>

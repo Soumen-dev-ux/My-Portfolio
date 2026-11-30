@@ -1,19 +1,112 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
+import { Menu, X } from "lucide-react"
+
+const navItems = [
+  { label: "About", href: "#about" },
+  { label: "Skills", href: "#skills" },
+  { label: "Work", href: "#projects" },
+  { label: "Honors", href: "#achievements" },
+  { label: "Education", href: "#education" },
+  { label: "Contact", href: "#contact" },
+]
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [soundOn, setSoundOn] = useState(false)
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const masterGainRef = useRef<GainNode | null>(null)
+  const oscillatorsRef = useRef<OscillatorNode[]>([])
 
-  const navItems = [
-    { label: "Home", href: "#home" },
-    { label: "About", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Projects", href: "#projects" },
-    { label: "Achievements", href: "#achievements" },
-    { label: "Education", href: "#education" },
-    { label: "Contact", href: "#contact" },
-  ]
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 32)
+    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      oscillatorsRef.current.forEach((osc) => {
+        try {
+          osc.stop()
+        } catch {
+          // ignore
+        }
+      })
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(() => {})
+      }
+    }
+  }, [])
+
+  const toggleSound = useCallback(async () => {
+    if (!soundOn) {
+      try {
+        const AudioContextCtor =
+          window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+        if (!audioCtxRef.current) {
+          const ctx = new AudioContextCtor()
+          const master = ctx.createGain()
+          const filter = ctx.createBiquadFilter()
+          filter.type = "lowpass"
+          filter.frequency.value = 540
+          master.gain.value = 0.001
+
+          filter.connect(master)
+          master.connect(ctx.destination)
+
+          // Dreamy Am9 twilight pad frequencies
+          const freqs = [110, 164.81, 220, 261.63, 329.63]
+          const oscs = freqs.map((freq, idx) => {
+            const osc = ctx.createOscillator()
+            const oscGain = ctx.createGain()
+            osc.type = idx % 2 === 0 ? "sine" : "triangle"
+            osc.frequency.value = freq
+            osc.detune.value = (idx - 2) * 4
+            oscGain.gain.value = 0.06 / freqs.length
+            osc.connect(oscGain)
+            oscGain.connect(filter)
+            osc.start()
+            return osc
+          })
+
+          audioCtxRef.current = ctx
+          masterGainRef.current = master
+          oscillatorsRef.current = oscs
+        }
+
+        if (audioCtxRef.current.state === "suspended") {
+          await audioCtxRef.current.resume()
+        }
+        if (masterGainRef.current && audioCtxRef.current) {
+          masterGainRef.current.gain.cancelScheduledValues(audioCtxRef.current.currentTime)
+          masterGainRef.current.gain.linearRampToValueAtTime(0.45, audioCtxRef.current.currentTime + 0.6)
+        }
+        setSoundOn(true)
+      } catch {
+        setSoundOn(false)
+      }
+    } else {
+      if (masterGainRef.current && audioCtxRef.current) {
+        masterGainRef.current.gain.cancelScheduledValues(audioCtxRef.current.currentTime)
+        masterGainRef.current.gain.linearRampToValueAtTime(0.0001, audioCtxRef.current.currentTime + 0.35)
+      }
+      setSoundOn(false)
+    }
+  }, [soundOn])
 
   const handleNavClick = (href: string) => {
     const element = document.querySelector(href)
@@ -24,55 +117,117 @@ export default function Navigation() {
   }
 
   return (
-    <nav className="fixed top-0 w-full bg-background/75 backdrop-blur-xl border-b border-primary/15 z-50 transition-all duration-300">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center gap-2">
-            <div className="text-2xl font-bold text-primary drop-shadow-[0_0_10px_rgba(56,189,248,0.8)]">
-              SP
-            </div>
-            <div className="hidden sm:block">
-              <p className="text-sm font-semibold text-foreground">Soumen Pore</p>
-              <p className="text-xs text-foreground/60">Full Stack Developer</p>
-            </div>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex space-x-8">
-            {navItems.map((item) => (
-              <button
-                key={item.href}
-                onClick={() => handleNavClick(item.href)}
-                className="text-foreground/70 hover:text-accent transition-colors duration-300 text-sm font-medium"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button onClick={() => setIsOpen(!isOpen)} className="md:hidden flex flex-col space-y-1.5 p-2">
-            <div className={`w-6 h-0.5 bg-foreground transition-all ${isOpen ? "rotate-45 translate-y-2" : ""}`} />
-            <div className={`w-6 h-0.5 bg-foreground transition-all ${isOpen ? "opacity-0" : ""}`} />
-            <div className={`w-6 h-0.5 bg-foreground transition-all ${isOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-          </button>
+    <>
+      <header className={`top ${isScrolled ? "is-scrolled" : ""}`}>
+        <div className="brand">
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault()
+              handleNavClick("#home")
+            }}
+            className="focus-visible:outline-2 focus-visible:outline-[#F4F2FF] rounded-sm"
+          >
+            <span className="who">Soumen Pore</span>
+          </a>
+          <span className="status hidden sm:flex" aria-label="Availability status: Open to collaborate">
+            <span
+              className="inline-block w-2 h-2 rounded-full bg-[#F4F2FF] shadow-[0_0_8px_#F4F2FF] animate-pulse-dot"
+              aria-hidden="true"
+            />
+            <span>Open to Collab</span>
+          </span>
         </div>
 
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="md:hidden pb-4 space-y-2 animate-in slide-in-from-top-2 duration-300">
+        <nav className="nav hidden md:flex" aria-label="Primary Navigation">
+          {navItems.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(e) => {
+                e.preventDefault()
+                handleNavClick(item.href)
+              }}
+              className="relative py-1 text-[#F4F2FF]/80 hover:text-[#F4F2FF] transition-colors duration-200 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#F4F2FF] hover:after:w-full after:transition-all after:duration-200"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-[14px]">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={soundOn}
+            aria-label={soundOn ? "Mute ambient dream audio" : "Play ambient dream audio"}
+            className="sound invite nudge group hover:opacity-85"
+          >
+            <span className="flex items-end gap-[3px] h-4 w-5 justify-center" aria-hidden="true">
+              <span
+                className={`w-[2px] rounded-full bg-[#F4F2FF] origin-bottom transition-all ${
+                  soundOn ? "h-3.5 animate-eq-1" : "h-1.5 opacity-60"
+                }`}
+              />
+              <span
+                className={`w-[2px] rounded-full bg-[#F4F2FF] origin-bottom transition-all ${
+                  soundOn ? "h-4 animate-eq-2" : "h-2.5 opacity-60"
+                }`}
+              />
+              <span
+                className={`w-[2px] rounded-full bg-[#F4F2FF] origin-bottom transition-all ${
+                  soundOn ? "h-3 animate-eq-3" : "h-1.5 opacity-60"
+                }`}
+              />
+              <span
+                className={`w-[2px] rounded-full bg-[#F4F2FF] origin-bottom transition-all ${
+                  soundOn ? "h-3.5 animate-eq-4" : "h-2 opacity-60"
+                }`}
+              />
+            </span>
+            <span className="sound-label">{soundOn ? "Sound On" : "Sound Off"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="md:hidden p-2 rounded-full bg-[#FFFFFF14] border border-[#F4F2FF8C] text-[#F4F2FF]"
+            aria-expanded={isOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+          >
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      {isOpen && (
+        <div
+          id="mobile-nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation"
+          className="fixed inset-0 z-50 bg-[#000000]/95 backdrop-blur-xl flex flex-col justify-center items-center gap-[28px] p-[32px] md:hidden"
+        >
+          <span className="status mb-2">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#F4F2FF] animate-pulse-dot" aria-hidden="true" />
+            <span>Open to Collab</span>
+          </span>
+          <nav className="flex flex-col items-center gap-[16px]" aria-label="Mobile Menu">
             {navItems.map((item) => (
               <button
                 key={item.href}
+                type="button"
                 onClick={() => handleNavClick(item.href)}
-                className="block w-full text-left px-4 py-2 text-foreground/70 hover:text-accent hover:bg-primary/10 rounded-md transition-colors"
+                className="font-display text-4xl font-extrabold uppercase tracking-wider text-[#F4F2FF]/85 hover:text-[#F4F2FF] py-1 transition-colors"
               >
                 {item.label}
               </button>
             ))}
-          </div>
-        )}
-      </div>
-    </nav>
+          </nav>
+        </div>
+      )}
+    </>
   )
 }

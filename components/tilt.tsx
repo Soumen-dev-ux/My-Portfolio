@@ -40,8 +40,8 @@ export default function Tilt({ children, className = "" }: TiltProps) {
     const xPct = x / rect.width - 0.5
     const yPct = y / rect.height - 0.5
 
-    xValue.set(yPct * -30) // Invert Y for natural tilt
-    yValue.set(xPct * 30)
+    xValue.set(yPct * -12) // Invert Y for natural subtle tilt
+    yValue.set(xPct * 12)
 
     // Glow position
     bgXValue.set((x / rect.width) * 100)
@@ -74,10 +74,10 @@ export default function Tilt({ children, className = "" }: TiltProps) {
       }}
     >
       <motion.div
-        className="pointer-events-none absolute -inset-px rounded-xl opacity-0 transition duration-300 group-hover:opacity-100 z-10 hidden sm:block"
+        className="pointer-events-none absolute -inset-px rounded-[22px] opacity-0 transition duration-300 group-hover:opacity-100 z-10 hidden sm:block"
         style={{
           opacity,
-          background: `radial-gradient(600px circle at ${backgroundX.get()}% ${backgroundY.get()}%, rgba(var(--primary), 0.1), transparent 40%)`,
+          background: `radial-gradient(480px circle at ${backgroundX.get()}% ${backgroundY.get()}%, rgba(84, 83, 136, 0.22), transparent 45%)`,
         }}
       />
 

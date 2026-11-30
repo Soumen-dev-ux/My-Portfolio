@@ -2,36 +2,41 @@ export default function Footer() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="border-t border-border bg-card/50">
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="grid md:grid-cols-3 gap-8 mb-8">
+    <footer className="px-[16px] md:px-[32px] pb-[32px] pt-[16px]">
+      <div className="max-w-6xl mx-auto lucid-surface p-[28px] md:p-[40px]">
+        <div className="grid md:grid-cols-3 gap-[28px] mb-[28px]">
           <div>
-            <h3 className="text-lg font-bold mb-4">Portfolio</h3>
-            <p className="text-foreground/70 text-sm">
-              A full-stack developer passionate about building modern web applications and solving complex problems.
+            <h3 className="font-display text-2xl font-extrabold uppercase tracking-wider text-[#F4F2FF] mb-[10px]">
+              Soumen Pore
+            </h3>
+            <p className="text-[15px] leading-relaxed text-[#F4F2FF]/75">
+              A full-stack developer passionate about building modern web applications, interactive visuals, and solving
+              complex engineering problems.
             </p>
           </div>
 
           <div>
-            <h3 className="text-lg font-bold mb-4">Quick Links</h3>
-            <ul className="space-y-2 text-sm">
+            <h3 className="font-display text-xl font-extrabold uppercase tracking-wider text-[#F4F2FF] mb-[10px]">
+              Quick Links
+            </h3>
+            <ul className="space-y-[8px] font-display text-[17px] font-semibold uppercase tracking-wider">
               <li>
-                <a href="#home" className="text-foreground/70 hover:text-primary transition-colors">
+                <a href="#home" className="text-[#F4F2FF]/75 hover:text-[#F4F2FF] transition-colors">
                   Home
                 </a>
               </li>
               <li>
-                <a href="#about" className="text-foreground/70 hover:text-primary transition-colors">
+                <a href="#about" className="text-[#F4F2FF]/75 hover:text-[#F4F2FF] transition-colors">
                   About
                 </a>
               </li>
               <li>
-                <a href="#projects" className="text-foreground/70 hover:text-primary transition-colors">
+                <a href="#projects" className="text-[#F4F2FF]/75 hover:text-[#F4F2FF] transition-colors">
                   Projects
                 </a>
               </li>
               <li>
-                <a href="#contact" className="text-foreground/70 hover:text-primary transition-colors">
+                <a href="#contact" className="text-[#F4F2FF]/75 hover:text-[#F4F2FF] transition-colors">
                   Contact
                 </a>
               </li>
@@ -39,20 +44,28 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-lg font-bold mb-4">Contact Info</h3>
-            <div className="space-y-2 text-sm text-foreground/70">
-              <p>Email: soumenpore0109@gmail.com</p>
+            <h3 className="font-display text-xl font-extrabold uppercase tracking-wider text-[#F4F2FF] mb-[10px]">
+              Contact Info
+            </h3>
+            <div className="space-y-[8px] text-[15px] text-[#F4F2FF]/80">
+              <p>
+                Email:{" "}
+                <a
+                  href="mailto:soumenpore0109@gmail.com"
+                  className="underline decoration-[#F4F2FF8C] underline-offset-4 hover:text-[#F4F2FF]"
+                >
+                  soumenpore0109@gmail.com
+                </a>
+              </p>
               <p>Phone: +91 7432840665</p>
               <p>Location: Kolkata, India</p>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-border pt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center text-sm text-foreground/60">
-            <p>&copy; {currentYear} Portfolio. All rights reserved.</p>
-            <p>Designed & Built by Me with React & Next.js</p>
-          </div>
+        <div className="border-t border-[#F4F2FF]/20 pt-[20px] flex flex-col sm:flex-row justify-between items-center gap-[10px] font-display text-[15px] font-semibold uppercase tracking-wider text-[#F4F2FF]/70">
+          <p>&copy; {currentYear} Soumen Pore · All Rights Reserved</p>
+          <p>Crafted With Coffee, Next.js &amp; Lucid Dreams ☕</p>
         </div>
       </div>
     </footer>
