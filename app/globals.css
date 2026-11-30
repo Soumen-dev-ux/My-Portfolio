@@ -236,33 +236,6 @@ nav.nav {
   gap: var(--space-9);
 }
 
-button.sound.invite.nudge {
-  background-color: rgba(0, 0, 0, 0);
-  color: var(--color-foreground-1);
-  font-family: var(--font-family-primary);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  letter-spacing: 0.54px;
-  text-transform: uppercase;
-  text-align: center;
-  padding: var(--space-1) 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  position: relative;
-  cursor: pointer;
-  transition: opacity var(--duration-fast) ease, transform var(--duration-fast) ease;
-}
-
-span.sound-label {
-  font-family: var(--font-family-primary);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  line-height: normal;
-  letter-spacing: 0.54px;
-  text-transform: uppercase;
-}
-
 /* Badges, Chips & Stage Cards */
 .badge,
 .chip {
@@ -410,29 +383,6 @@ span.sound-label {
   background-size: 40px 40px;
 }
 
-/* Equalizer animations */
-@keyframes eq-bar {
-  0%, 100% {
-    transform: scaleY(0.3);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.animate-eq-1 {
-  animation: eq-bar 0.75s ease-in-out infinite;
-}
-.animate-eq-2 {
-  animation: eq-bar 0.55s ease-in-out 0.15s infinite;
-}
-.animate-eq-3 {
-  animation: eq-bar 0.85s ease-in-out 0.3s infinite;
-}
-.animate-eq-4 {
-  animation: eq-bar 0.65s ease-in-out 0.45s infinite;
-}
-
 @keyframes pulse-dot {
   0%, 100% {
     opacity: 1;
@@ -446,6 +396,18 @@ span.sound-label {
 
 .animate-pulse-dot {
   animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@media (pointer: fine), (any-pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+
+  html.custom-cursor-active input,
+  html.custom-cursor-active textarea {
+    cursor: text !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

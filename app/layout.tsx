@@ -56,9 +56,9 @@ export default function RootLayout({
           <SmoothScrolling>
             <DreamfieldBackground />
             <ScrollProgress />
-            <CustomCursor />
             {children}
             <Analytics />
+            <CustomCursor />
           </SmoothScrolling>
         </ThemeProvider>
       </body>

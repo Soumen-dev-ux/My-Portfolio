@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect } from "react"
 import { Menu, X } from "lucide-react"
 
 const navItems = [
@@ -15,10 +15,6 @@ const navItems = [
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-  const [soundOn, setSoundOn] = useState(false)
-  const audioCtxRef = useRef<AudioContext | null>(null)
-  const masterGainRef = useRef<GainNode | null>(null)
-  const oscillatorsRef = useRef<OscillatorNode[]>([])
 
   useEffect(() => {
     const onScroll = () => {
@@ -36,77 +32,6 @@ export default function Navigation() {
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
-
-  useEffect(() => {
-    return () => {
-      oscillatorsRef.current.forEach((osc) => {
-        try {
-          osc.stop()
-        } catch {
-          // ignore
-        }
-      })
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => {})
-      }
-    }
-  }, [])
-
-  const toggleSound = useCallback(async () => {
-    if (!soundOn) {
-      try {
-        const AudioContextCtor =
-          window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-        if (!audioCtxRef.current) {
-          const ctx = new AudioContextCtor()
-          const master = ctx.createGain()
-          const filter = ctx.createBiquadFilter()
-          filter.type = "lowpass"
-          filter.frequency.value = 540
-          master.gain.value = 0.001
-
-          filter.connect(master)
-          master.connect(ctx.destination)
-
-          // Dreamy Am9 twilight pad frequencies
-          const freqs = [110, 164.81, 220, 261.63, 329.63]
-          const oscs = freqs.map((freq, idx) => {
-            const osc = ctx.createOscillator()
-            const oscGain = ctx.createGain()
-            osc.type = idx % 2 === 0 ? "sine" : "triangle"
-            osc.frequency.value = freq
-            osc.detune.value = (idx - 2) * 4
-            oscGain.gain.value = 0.06 / freqs.length
-            osc.connect(oscGain)
-            oscGain.connect(filter)
-            osc.start()
-            return osc
-          })
-
-          audioCtxRef.current = ctx
-          masterGainRef.current = master
-          oscillatorsRef.current = oscs
-        }
-
-        if (audioCtxRef.current.state === "suspended") {
-          await audioCtxRef.current.resume()
-        }
-        if (masterGainRef.current && audioCtxRef.current) {
-          masterGainRef.current.gain.cancelScheduledValues(audioCtxRef.current.currentTime)
-          masterGainRef.current.gain.linearRampToValueAtTime(0.45, audioCtxRef.current.currentTime + 0.6)
-        }
-        setSoundOn(true)
-      } catch {
-        setSoundOn(false)
-      }
-    } else {
-      if (masterGainRef.current && audioCtxRef.current) {
-        masterGainRef.current.gain.cancelScheduledValues(audioCtxRef.current.currentTime)
-        masterGainRef.current.gain.linearRampToValueAtTime(0.0001, audioCtxRef.current.currentTime + 0.35)
-      }
-      setSoundOn(false)
-    }
-  }, [soundOn])
 
   const handleNavClick = (href: string) => {
     const element = document.querySelector(href)
@@ -155,50 +80,16 @@ export default function Navigation() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-[14px]">
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-pressed={soundOn}
-            aria-label={soundOn ? "Mute ambient dream audio" : "Play ambient dream audio"}
-            className="sound invite nudge group hover:opacity-85"
-          >
-            <span className="flex items-end gap-[3px] h-4 w-5 justify-center" aria-hidden="true">
-              <span
-                className={`w-[2px] rounded-full bg-[#F4F2FF] origin-bottom transition-all ${
-                  soundOn ? "h-3.5 animate-eq-1" : "h-1.5 opacity-60"
-                }`}
-              />
-              <span
-                className={`w-[2px] rounded-full bg-[#F4F2FF] origin-bottom transition-all ${
-                  soundOn ? "h-4 animate-eq-2" : "h-2.5 opacity-60"
-                }`}
-              />
-              <span
-                className={`w-[2px] rounded-full bg-[#F4F2FF] origin-bottom transition-all ${
-                  soundOn ? "h-3 animate-eq-3" : "h-1.5 opacity-60"
-                }`}
-              />
-              <span
-                className={`w-[2px] rounded-full bg-[#F4F2FF] origin-bottom transition-all ${
-                  soundOn ? "h-3.5 animate-eq-4" : "h-2 opacity-60"
-                }`}
-              />
-            </span>
-            <span className="sound-label">{soundOn ? "Sound On" : "Sound Off"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsOpen((prev) => !prev)}
-            className="md:hidden p-2 rounded-full bg-[#FFFFFF14] border border-[#F4F2FF8C] text-[#F4F2FF]"
-            aria-expanded={isOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-          >
-            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="md:hidden p-2 rounded-full bg-[#FFFFFF14] border border-[#F4F2FF8C] text-[#F4F2FF]"
+          aria-expanded={isOpen}
+          aria-controls="mobile-nav-drawer"
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+        >
+          {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
       </header>
 
       {/* Mobile Navigation Drawer */}
