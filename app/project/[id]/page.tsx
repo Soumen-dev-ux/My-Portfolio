@@ -2,7 +2,7 @@
 
 import { projects } from "@/components/projects"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import PageTransition from "@/components/page-transition"
 import Navigation from "@/components/navigation"
 import { useParams } from "next/navigation"
@@ -46,21 +46,37 @@ export default function ProjectPage() {
 
             <div className="relative z-10 grid md:grid-cols-12 gap-[28px] items-start">
               <div className="md:col-span-5">
-                <div className="rounded-[22px] overflow-hidden border border-[#F4F2FF8C] bg-[#000000]/60 aspect-[4/3] relative">
-                  <img
-                    src={project.coverImage}
-                    alt={project.title}
-                    className="w-full h-full object-cover"
-                  />
+                <div
+                  className="rounded-[22px] overflow-hidden border border-[#F4F2FF8C] bg-[#000000]/80 aspect-[4/3] p-[20px] flex flex-col justify-between"
+                  style={{
+                    backgroundImage: `radial-gradient(ellipse 75% 70% at 50% 55%, ${project.glowColor}, transparent 75%)`,
+                  }}
+                >
+                  <div className="flex items-center justify-between font-display text-[15px] font-bold uppercase tracking-wider text-[#F4F2FF]/75">
+                    <span>{project.number}</span>
+                    <span>{project.category}</span>
+                  </div>
+                  <div className="my-auto flex items-center justify-center">
+                    <div className="w-52 h-28 rounded-[100%] border border-[#F4F2FF]/25 flex items-center justify-center">
+                      <span
+                        className="font-display text-6xl font-extrabold tracking-tight"
+                        style={{ color: project.monogramColor }}
+                      >
+                        {project.monogram}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <div className="md:col-span-7">
-                <div className="flex items-center gap-[10px] mb-[12px]">
-                  <span className="lucid-pill">Case Study 0{project.id}</span>
-                  <span className="text-2xl" aria-hidden="true">
-                    {project.image}
-                  </span>
+                <div className="flex flex-wrap items-center gap-[10px] mb-[12px]">
+                  <span className="lucid-pill">Project {project.number} · {project.category}</span>
+                  {project.status && (
+                    <span className="px-[12px] py-[4px] rounded-full bg-[#000000]/45 border border-[#F4F2FF8C] font-display text-[14px] font-bold uppercase tracking-wider text-[#F4F2FF]">
+                      {project.status}
+                    </span>
+                  )}
                 </div>
 
                 <h1 className="font-display text-4xl md:text-6xl font-extrabold uppercase tracking-tight text-[#F4F2FF] mb-[16px]">
@@ -82,25 +98,26 @@ export default function ProjectPage() {
                   {project.description}
                 </p>
 
+                {project.url && (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lucid-btn-primary mb-[28px]"
+                  >
+                    <span>{project.urlLabel || `Open ${project.title}`}</span>
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                )}
+
                 <div className="space-y-[20px] pt-[20px] border-t border-[#F4F2FF]/20">
                   <div>
                     <h2 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#F4F2FF] mb-[6px]">
-                      Overview
+                      Stack &amp; Focus
                     </h2>
                     <p className="text-[15px] leading-relaxed text-[#F4F2FF]/80">
-                      This project was built to provide a seamless, responsive, and intuitive user experience.
-                      Leveraging modern technologies including {project.tech.join(", ")}, it ensures high performance,
-                      reliability, and clean architectural scalability.
-                    </p>
-                  </div>
-
-                  <div>
-                    <h2 className="font-display text-2xl font-extrabold uppercase tracking-wide text-[#F4F2FF] mb-[6px]">
-                      Future Scope
-                    </h2>
-                    <p className="text-[15px] leading-relaxed text-[#F4F2FF]/80">
-                      Future iterations will expand real-time capabilities, adaptive telemetry, and deeper interactive
-                      controls guided by user feedback and performance profiling.
+                      Built with {project.tech.join(", ")}, focusing on intuitive user workflows, clear visual hierarchy,
+                      and reliable engineering within the {project.category.toLowerCase()} domain.
                     </p>
                   </div>
                 </div>

@@ -1,7 +1,4 @@
 // Delivered by Originkit · stack: nextjs · styling: tailwind
-// Set these props to match the Originkit preview:
-//   overrides={{"showTitle":false}}
-//   __curationVersion={1}
 "use client";
 
 import {
@@ -12,12 +9,17 @@ import {
     type CSSProperties,
 } from "react"
 
-// Shim for useIsStaticRenderer (since we are not in Framer Canvas)
-const useIsStaticRenderer = () => false;
+const useIsStaticRenderer = () => false
 
 interface Slide {
     image?: { src?: string; srcSet?: string; alt?: string }
     title?: string
+    number?: string
+    category?: string
+    monogram?: string
+    monogramColor?: string
+    glowColor?: string
+    status?: string
 }
 
 type AutoplayDir = "leftToRight" | "rightToLeft"
@@ -34,6 +36,9 @@ interface Smooth3DSlideshowProps {
     opacity?: number
     transition?: any
     autoplay?: boolean
+    continuous?: boolean
+    speed?: number // slides per second in continuous mode
+    paused?: boolean
     autoplayDirection?: AutoplayDir
     showTitle?: boolean
     titleFont?: CSSProperties
@@ -46,6 +51,8 @@ interface Smooth3DSlideshowProps {
         paddingBottom?: number
     }
     style?: CSSProperties
+    activeIndex?: number
+    onActiveChange?: (index: number) => void
     onCardClick?: (index: number) => void
 }
 
@@ -70,15 +77,11 @@ const DEFAULT_SLIDES: Slide[] = [
     },
 ]
 
-// Fixed internals (no longer exposed as controls).
 const PERSPECTIVE = 1600
 const SCALE_STEP = 0.16
 const MAX_VISIBLE = 2
-// In a preserve-3d context paint order follows 3D position, not z-index, so the
-// centre is pushed nearest the viewer and neighbours fall back behind it.
 const DEPTH = 240
 
-// Derive a CSS transition (duration + easing) from a Framer Transition value.
 function cssTransition(t: any): { dur: number; ease: string } {
     const dur = t && typeof t.duration === "number" ? t.duration : 0.6
     let ease = "cubic-bezier(0.22, 1, 0.36, 1)"
@@ -97,19 +100,6 @@ function cssTransition(t: any): { dur: number; ease: string } {
     return { dur, ease }
 }
 
-/**
- * Smooth 3D Slideshow
- *
- * A 3D coverflow: the active card sits upright in the spotlight while its
- * neighbours tilt back in perspective. Click any card to smoothly bring it to
- * centre. Recreated after Tanya Prokofieva's Framer original.
- *
- * @framerIntrinsicWidth 900
- * @framerIntrinsicHeight 560
- *
- * @framerSupportedLayoutWidth any-prefer-fixed
- * @framerSupportedLayoutHeight any-prefer-fixed
- */
 export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
     const {
         slides = DEFAULT_SLIDES,
@@ -122,12 +112,17 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
         opacity = 65,
         transition,
         autoplay = false,
+        continuous = false,
+        speed = 0.28,
+        paused = false,
         autoplayDirection = "rightToLeft",
         showTitle = true,
         titleFont,
         titleColor = "#ffffff",
         titlePosition,
         style,
+        activeIndex,
+        onActiveChange,
         onCardClick,
     } = props
 
@@ -144,18 +139,138 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
     const list = slides && slides.length ? slides : DEFAULT_SLIDES
     const n = list.length
 
-    // Loop is always on.
     const loop = true
-    const [active, setActive] = useState(0)
+    const [internalActive, setInternalActive] = useState(0)
+    const active = typeof activeIndex === "number" ? activeIndex : internalActive
 
-    // Keep active valid if the slide list changes.
+    // Continuous floating position in [0, n)
+    const [continuousPos, setContinuousPos] = useState(active)
+    const posRef = useRef(active)
+    const targetSnapRef = useRef<number | null>(null)
+    const [isHovered, setIsHovered] = useState(false)
+    const [isFocused, setIsFocused] = useState(false)
+    const [reducedMotion, setReducedMotion] = useState(false)
+
     useEffect(() => {
-        setActive((a) => Math.max(0, Math.min(n - 1, a)))
-    }, [n])
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+        setReducedMotion(mq.matches)
+        const onChange = () => setReducedMotion(mq.matches)
+        mq.addEventListener("change", onChange)
+        return () => mq.removeEventListener("change", onChange)
+    }, [])
 
-    // Lock input while a card is mid-move; release once it settles, so rapid
-    // clicks/keys don't stack up and look jittery. Duration comes from the
-    // transition (default 0.6s).
+    const setActive = useCallback(
+        (updater: number | ((prev: number) => number)) => {
+            const next =
+                typeof updater === "function" ? updater(active) : updater
+            const clamped = ((next % n) + n) % n
+            if (typeof activeIndex !== "number") {
+                setInternalActive(clamped)
+            }
+            onActiveChange?.(clamped)
+            if (continuous) {
+                targetSnapRef.current = clamped
+            }
+        },
+        [active, activeIndex, continuous, n, onActiveChange]
+    )
+
+    // Keep internalActive and posRef synced when activeIndex changes externally
+    const prevExternalRef = useRef(activeIndex)
+    useEffect(() => {
+        if (typeof activeIndex === "number" && activeIndex !== prevExternalRef.current) {
+            prevExternalRef.current = activeIndex
+            if (continuous) {
+                targetSnapRef.current = ((activeIndex % n) + n) % n
+            } else {
+                posRef.current = activeIndex
+                setContinuousPos(activeIndex)
+            }
+        }
+    }, [activeIndex, continuous, n])
+
+    useEffect(() => {
+        if (typeof activeIndex !== "number") {
+            setInternalActive((a) => Math.max(0, Math.min(n - 1, a)))
+        }
+    }, [n, activeIndex])
+
+    // Continuous RAF loop
+    const lastRoundedRef = useRef(active)
+    useEffect(() => {
+        if (isStatic || !continuous || n < 2) return
+
+        const dir = autoplayDirection === "leftToRight" ? -1 : 1
+        const isPausedNow = paused || isHovered || isFocused || reducedMotion
+        let rafId = 0
+        let lastTime = performance.now()
+
+        const tick = (now: number) => {
+            const dt = Math.min(0.05, (now - lastTime) / 1000)
+            lastTime = now
+
+            let nextPos = posRef.current
+
+            if (targetSnapRef.current !== null) {
+                // Shortest circular distance to target slide
+                let diff = targetSnapRef.current - nextPos
+                if (diff > n / 2) diff -= n
+                if (diff < -n / 2) diff += n
+
+                if (Math.abs(diff) < 0.004) {
+                    nextPos = targetSnapRef.current
+                    targetSnapRef.current = null
+                } else {
+                    nextPos = nextPos + diff * Math.min(1, dt * 8)
+                }
+            } else if (!isPausedNow) {
+                nextPos = nextPos + dir * speed * dt
+            } else {
+                // When paused on hover/focus, gently settle onto nearest slide
+                const nearest = Math.round(nextPos)
+                let diff = nearest - nextPos
+                if (Math.abs(diff) > 0.003) {
+                    nextPos = nextPos + diff * Math.min(1, dt * 7)
+                } else {
+                    nextPos = nearest
+                }
+            }
+
+            nextPos = ((nextPos % n) + n) % n
+            posRef.current = nextPos
+            setContinuousPos(nextPos)
+
+            const rounded = ((Math.round(nextPos) % n) + n) % n
+            if (targetSnapRef.current === null && rounded !== lastRoundedRef.current) {
+                lastRoundedRef.current = rounded
+                prevExternalRef.current = rounded
+                if (typeof activeIndex !== "number") {
+                    setInternalActive(rounded)
+                }
+                onActiveChange?.(rounded)
+            } else if (targetSnapRef.current === null) {
+                lastRoundedRef.current = rounded
+            }
+
+            rafId = window.requestAnimationFrame(tick)
+        }
+
+        rafId = window.requestAnimationFrame(tick)
+        return () => window.cancelAnimationFrame(rafId)
+    }, [
+        isStatic,
+        continuous,
+        n,
+        speed,
+        paused,
+        isHovered,
+        isFocused,
+        reducedMotion,
+        autoplayDirection,
+        activeIndex,
+        onActiveChange,
+    ])
+
     const moveDur =
         transition && typeof transition.duration === "number"
             ? transition.duration
@@ -173,18 +288,24 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
 
     const step = useCallback(
         (dir: number) => {
-            if (lockRef.current) return
-            lock()
+            if (!continuous && lockRef.current) return
+            if (!continuous) lock()
             setActive((a) => (((a + dir) % n) + n) % n)
         },
-        [n, lock]
+        [continuous, n, lock, setActive]
     )
 
     const handleCardClick = useCallback(
         (i: number) => {
-            if (isStatic || autoplay || lockRef.current) return
-            lock()
-            if (i === active) {
+            if (isStatic) return
+            if (!continuous && lockRef.current) return
+            if (!continuous) lock()
+
+            const currentCenter = continuous
+                ? ((Math.round(posRef.current) % n) + n) % n
+                : active
+
+            if (i === currentCenter) {
                 if (onCardClick) {
                     onCardClick(i)
                 } else {
@@ -194,21 +315,21 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
                 setActive(i)
             }
         },
-        [isStatic, autoplay, n, lock, active, onCardClick]
+        [isStatic, continuous, n, lock, active, onCardClick, setActive]
     )
 
-    // Autoplay — the transition's Delay drives the time each card holds.
+    // Stepped autoplay fallback when autoplay=true and continuous=false
     const delay =
         transition && typeof transition.delay === "number"
             ? transition.delay
             : 2.5
     useEffect(() => {
-        if (isStatic || !autoplay || n < 2) return
+        if (isStatic || continuous || !autoplay || n < 2 || paused || isHovered || isFocused || reducedMotion) return
         const ms = Math.max(0.3, delay) * 1000
         const dir = autoplayDirection === "leftToRight" ? -1 : 1
         const id = window.setInterval(() => step(dir), ms)
         return () => window.clearInterval(id)
-    }, [isStatic, autoplay, autoplayDirection, delay, n, step])
+    }, [isStatic, continuous, autoplay, autoplayDirection, delay, n, paused, isHovered, isFocused, reducedMotion, step])
 
     const onKeyDown = useCallback(
         (e: React.KeyboardEvent) => {
@@ -224,13 +345,13 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
     )
 
     const { dur, ease } = cssTransition(transition)
-    const transitionCss = `transform ${dur}s ${ease}, opacity ${dur}s ${ease}`
+    const transitionCss = continuous
+        ? "none"
+        : `transform ${dur}s ${ease}, opacity ${dur}s ${ease}`
 
-    // Rounded scale 0–20: boxy at 0, fully rounded (pill on the short axis) at 20.
     const effectiveRadius =
         (Math.max(0, Math.min(20, radius)) / 20) *
         (Math.min(cardWidth, cardHeight) / 2)
-    // Inactive opacity: 100% = fully visible, 0% = hidden. Overlay is the inverse.
     const dim = 1 - Math.max(0, Math.min(100, opacity)) / 100
 
     const rootStyle: CSSProperties = {
@@ -238,14 +359,16 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
         position: "relative",
         width: "100%",
         height: "100%",
-        minWidth: 320,
-        minHeight: 360,
+        minWidth: 300,
+        minHeight: Math.max(250, cardHeight + 30),
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         perspective: `${PERSPECTIVE}px`,
         overflow: "hidden",
     }
+
+    const renderPos = continuous ? continuousPos : active
 
     return (
         <div
@@ -256,6 +379,10 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
             aria-roledescription="carousel"
             aria-label="Featured projects 3D showcase"
             onKeyDown={isStatic ? undefined : onKeyDown}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
         >
             <div
                 style={{
@@ -266,21 +393,29 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
                 }}
             >
                 {list.map((slide, i) => {
-                    let rel = i - active
+                    let rel = i - renderPos
                     if (loop) {
                         if (rel > n / 2) rel -= n
                         if (rel < -n / 2) rel += n
                     }
                     const ax = Math.abs(rel)
-                    const visible = ax <= MAX_VISIBLE
-                    const isActive = rel === 0
+                    const visible = continuous ? ax < n / 2 - 0.05 : ax <= MAX_VISIBLE
+                    const isCenter = ax < 0.35
                     const sc = Math.max(0.4, 1 - ax * SCALE_STEP)
-                    // Gap 0–20 → spacing 0 (stacked) to ~600px (far apart).
                     const tx = rel * (gap * 30)
                     const tz = -ax * DEPTH
                     const ry = -rel * tilt
                     const rz = rel * sideTilt
                     const src = slide.image?.src || ""
+
+                    // Smooth edge fade in continuous mode so wrapping at +-n/2 never pops
+                    const cardOpacity = !visible
+                        ? 0
+                        : continuous
+                        ? ax <= 1.7
+                            ? 1
+                            : Math.max(0, 1 - (ax - 1.7) / 0.65)
+                        : 1
 
                     const cardStyle: CSSProperties = {
                         position: "absolute",
@@ -294,11 +429,17 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
                         transformOrigin: "center center",
                         transform: `translate(-50%, -50%) translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${sc})`,
                         transition: transitionCss,
-                        opacity: visible ? 1 : 0,
-                        cursor: autoplay || isActive ? "default" : "pointer",
-                        pointerEvents:
-                            visible && !isStatic && !autoplay ? "auto" : "none",
-                        backgroundColor: "#1a1a1a",
+                        opacity: cardOpacity,
+                        cursor: "pointer",
+                        pointerEvents: visible && !isStatic && cardOpacity > 0.05 ? "auto" : "none",
+                        backgroundColor: "#0a0914",
+                        border: isCenter
+                            ? "1px solid rgba(244, 242, 255, 0.72)"
+                            : "1px solid rgba(244, 242, 255, 0.24)",
+                        boxShadow: isCenter
+                            ? "0 24px 60px rgba(0, 0, 0, 0.75)"
+                            : "0 12px 30px rgba(0, 0, 0, 0.45)",
+                        willChange: continuous ? "transform, opacity" : undefined,
                     }
 
                     return (
@@ -311,7 +452,68 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
                             aria-label={slide.title}
                             aria-hidden={!visible}
                         >
-                            {src ? (
+                            {slide.monogram ? (
+                                <div
+                                    style={{
+                                        position: "absolute",
+                                        inset: 0,
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        justifyContent: "space-between",
+                                        padding: "20px 24px",
+                                        backgroundColor: "#06050c",
+                                        backgroundImage: `radial-gradient(ellipse 75% 70% at 50% 48%, ${
+                                            slide.glowColor || "rgba(84, 83, 136, 0.35)"
+                                        }, transparent 75%)`,
+                                        userSelect: "none",
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "space-between",
+                                            fontFamily: "var(--font-family-primary)",
+                                            fontSize: 15,
+                                            fontWeight: 700,
+                                            letterSpacing: "0.08em",
+                                            textTransform: "uppercase",
+                                            color: "rgba(244, 242, 255, 0.78)",
+                                        }}
+                                    >
+                                        <span>{slide.number}</span>
+                                        <span>{slide.status || slide.category}</span>
+                                    </div>
+
+                                    <div
+                                        style={{
+                                            margin: "auto",
+                                            width: "76%",
+                                            height: "52%",
+                                            borderRadius: "100%",
+                                            border: "1px solid rgba(244, 242, 255, 0.22)",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                        }}
+                                    >
+                                        <span
+                                            style={{
+                                                fontFamily: "var(--font-family-primary)",
+                                                fontSize: Math.max(54, Math.round(cardHeight * 0.25)),
+                                                fontWeight: 800,
+                                                letterSpacing: "-0.02em",
+                                                lineHeight: 1,
+                                                color: slide.monogramColor || "#F4F2FF",
+                                            }}
+                                        >
+                                            {slide.monogram}
+                                        </span>
+                                    </div>
+
+                                    <div style={{ height: 32 }} />
+                                </div>
+                            ) : src ? (
                                 <img
                                     src={src}
                                     alt={slide.image?.alt || slide.title || ""}
@@ -330,7 +532,6 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
 
                             {showTitle && (
                                 <>
-                                    {/* Gradient for legibility (matches corner) */}
                                     <div
                                         style={{
                                             position: "absolute",
@@ -342,7 +543,6 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
                                         }}
                                     />
 
-                                    {/* Title at chosen corner */}
                                     <div
                                         style={{
                                             position: "absolute",
@@ -376,14 +576,14 @@ export default function Smooth3DSlideshow(props: Smooth3DSlideshowProps) {
                                 </>
                             )}
 
-                            {/* Dim overlay (darkens inactive cards entirely) */}
+                            {/* Dim overlay */}
                             <div
                                 style={{
                                     position: "absolute",
                                     inset: 0,
                                     background: "#000000",
-                                    opacity: isActive ? 0 : dim,
-                                    transition: `opacity ${dur}s ${ease}`,
+                                    opacity: Math.min(1, ax) * dim,
+                                    transition: continuous ? "none" : `opacity ${dur}s ${ease}`,
                                     pointerEvents: "none",
                                 }}
                             />
