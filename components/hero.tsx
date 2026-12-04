@@ -155,7 +155,7 @@ export default function Hero() {
                 </button>
 
                 <a
-                  href="/public/Soumen_Pore_Resume.pdf"
+                  href="/Soumen_Pore_Resume.pdf"
                   download
                   className="lucid-btn-secondary"
                 >
