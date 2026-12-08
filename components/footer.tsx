@@ -51,10 +51,10 @@ export default function Footer() {
               <p>
                 Email:{" "}
                 <a
-                  href="mailto:soumenpore0109@gmail.com"
+                  href="mailto:connect.soumenpore@gmail.com"
                   className="underline decoration-[#F4F2FF8C] underline-offset-4 hover:text-[#F4F2FF]"
                 >
-                  soumenpore0109@gmail.com
+                  connect.soumenpore@gmail.com
                 </a>
               </p>
               <p>Phone: +91 7432840665</p>

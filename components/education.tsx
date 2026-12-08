@@ -26,7 +26,7 @@ export default function Education() {
     <section id="education" aria-labelledby="education-heading" className="py-24 px-[16px] md:px-[32px]">
       <div className="max-w-6xl mx-auto">
         <div className="mb-[32px]">
-          <span className="lucid-pill inline-block mb-[12px]">06 · Academic Path</span>
+          <span className="lucid-pill inline-block mb-[12px]">07 · Academic Path</span>
           <h2
             id="education-heading"
             className="font-display text-5xl md:text-6xl font-extrabold uppercase tracking-tight text-[#F4F2FF]"

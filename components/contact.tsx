@@ -70,7 +70,7 @@ export default function Contact() {
           <div className="absolute inset-0 dream-grid opacity-25 pointer-events-none" aria-hidden="true" />
 
           <div className="relative z-10">
-            <span className="lucid-pill inline-block mb-[12px]">07 · Connect</span>
+            <span className="lucid-pill inline-block mb-[12px]">08 · Connect</span>
             <h2
               id="contact-heading"
               className="font-display text-5xl md:text-6xl font-extrabold uppercase tracking-tight text-[#F4F2FF] mb-[8px]"

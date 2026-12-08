@@ -3,8 +3,8 @@
 import { motion } from "framer-motion"
 
 const stats = [
-  { value: "25+", label: "Projects Completed", tag: "PRODUCTION & LABS" },
-  { value: "10+", label: "Hackathons", tag: "IIT KGP · NATIONAL" },
+  { value: "5+", label: "Client Projects Completed", tag: "PRODUCTION & LABS" },
+  { value: "20+", label: "Hackathons", tag: "IIT KGP · NATIONAL" },
   { value: "20+", label: "Google Badges Collected", tag: "CLOUD & GEMINI" },
 ]
 

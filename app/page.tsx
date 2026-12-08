@@ -6,6 +6,7 @@ import Hero from "@/components/hero"
 import About from "@/components/about"
 import Skills from "@/components/skills"
 import Projects from "@/components/projects"
+import ActivityHeatmaps from "@/components/activity-heatmaps"
 import Achievements from "@/components/achievements"
 import Education from "@/components/education"
 import Contact from "@/components/contact"
@@ -23,6 +24,7 @@ export default function Home() {
           <About />
           <Skills />
           <Projects />
+          <ActivityHeatmaps />
           <Achievements />
           <Education />
           <Contact />

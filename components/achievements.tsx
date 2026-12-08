@@ -77,7 +77,7 @@ export default function Achievements() {
     <section id="achievements" aria-labelledby="achievements-heading" className="py-24 px-[16px] md:px-[32px]">
       <div className="max-w-6xl mx-auto">
         <div className="mb-[32px]">
-          <span className="lucid-pill inline-block mb-[12px]">05 · Recognition</span>
+          <span className="lucid-pill inline-block mb-[12px]">06 · Recognition</span>
           <h2
             id="achievements-heading"
             className="font-display text-5xl md:text-6xl font-extrabold uppercase tracking-tight text-[#F4F2FF]"

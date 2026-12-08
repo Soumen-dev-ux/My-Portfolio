@@ -7,9 +7,10 @@ const sections = [
   { id: "about", code: "02", label: "About" },
   { id: "skills", code: "03", label: "Skills" },
   { id: "projects", code: "04", label: "Work" },
-  { id: "achievements", code: "05", label: "Honors" },
-  { id: "education", code: "06", label: "Edu" },
-  { id: "contact", code: "07", label: "Contact" },
+  { id: "activity", code: "05", label: "Activity" },
+  { id: "achievements", code: "06", label: "Honors" },
+  { id: "education", code: "07", label: "Edu" },
+  { id: "contact", code: "08", label: "Contact" },
 ]
 
 export default function RulerNav() {
